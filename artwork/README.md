@@ -1,0 +1,11 @@
+# Object sprite atlas
+
+Generated with the built-in imagegen tool on 2026-12-04. No people, faces, hands, silhouettes or humanoid forms. Alpha retained.
+
+Source: `object-sprites.png`. Website version: `../public/assets/object-sprites.webp` (WebP encoding, alpha100). The 2×2 atlas is cropped by CSS background position, with no modifications to the depicted objects.
+
+Use: maze for reasoning, hourglass for decision time, chip for AI terminology, exploded modules for service production. These are background props, with native HTML over them.
+
+## Exact prompt
+
+Use case: stylized-concept. Asset type: a production sprite atlas for an animated Japanese marketing lecture website, cinematic espionage / industrial editorial art direction. Create ONE square image containing FOUR distinct non-human physical objects in a precise spacious 2 by 2 grid, each object entirely isolated on a truly transparent alpha background, no frames or cell borders. Top left: a compact brutalist labyrinth carved out of brushed dark silver aluminum, viewed at a dramatic isometric angle, fine machining marks, a single narrow crimson path through it, representing logic and reasoning. Top right: a beautiful precision hourglass with smoked clear glass, gunmetal frame and white silver sand caught mid-fall, representing decision time. Bottom left: a single dark graphite microprocessor with metallic contact pins and tiny electric ice-blue circuit traces radiating slightly from its edges, representing AI and software. Bottom right: an exploded assembly of three substantial rectangular graphite metal modules with alignment pins and red inner seams, representing building a service. All four have coherent side lighting, rich real gray material gradients, crisp microdetails, sophisticated photographic product realism, no rainbow or purple neon. Objects use 70 percent of their own cell with wide clean transparent gutters, never touching neighboring objects. Minimal integrated soft contact shadows with alpha falloff are fine. NO text, letters, numbers, logos, people, hands, faces, humanoid forms, silhouettes, statues, eyes, brains or body parts. No floating chrome liquid blobs, no glowing orbs, no generic sci-fi UI. The output is actual usable object sprites, not a presentation mockup.

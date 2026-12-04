@@ -1,6 +1,11 @@
 import {slides, chapters} from './slides.js';
 import {CinematicScene} from './scene.js';
 import './styles.css';
+import {KineticDirector} from './kinetic.js';
+import {SceneTransition} from './transitions.js';
+import './kinetic.css';
+import './presentation.css';
+import './themes.css';
 const stage = new CinematicScene(document.querySelector('#world'));
 const chapterEnglish={intro:'ORIENTATION',landscape:'SURVEY',mind:'THINKING',expression:'DESIGN',technology:'BUILD',practice:'PRACTICE'};
 
@@ -14,6 +19,8 @@ const sequence = (values,cls='') => `<ol class="sequence ${cls}">${values.map((v
 const ticker = (values,cls='') => `<div class="ticker ${cls}" aria-hidden="true"><div>${[...values,...values].map(v=>`<span>${esc(v)}</span>`).join('')}</div></div>`;
 const photoBackgrounds={brand:'flag'};
 const photoBackground=s=>photoBackgrounds[s.kind]?`<div class="scene-photo" aria-hidden="true"><img src="./assets/${photoBackgrounds[s.kind]}.webp" alt="" width="512" height="512" loading="lazy" decoding="async"></div>`:'';
+const propSprites={concept:'maze',decisions:'hourglass',security:'chip',making:'modules'};
+const propLayer=s=>propSprites[s.kind]?`<div class="prop-layer" aria-hidden="true"><i class="object-sprite sprite-${propSprites[s.kind]}"></i></div>`:'';
 const headlineMarkup=lines=>lines.map((line,i)=>i===lines.length-1?`<em>${esc(line)}</em>`:esc(line)).join('<br>');
 
 function content(s) {
@@ -55,7 +62,7 @@ function content(s) {
  case 'security':return `${title(s)}${items(s.items,'security-terms')}<p class="subline">${esc(s.extra)}</p>${sub(s)}`;
  case 'prompt':return `${title(s)}${groups(s,'prompt-flow')}${sub(s)}`;
  case 'research':return `${title(s)}${sequence(s.items,'research-list')}${sub(s)}`;
- case 'ba':return `${title(s)}<div class="ba-comparison"><div class="ba-before"><small>BEFORE</small><strong>マーケ合宿</strong><span>基礎・思考法・実践</span><p>翌日から集客運用開始できるようにしたい</p></div><div class="ba-after"><small>AFTER</small><img src="./assets/cover-after.webp" alt="砂丘と赤い立体文字を使ったマーケ合宿の表紙" width="1440" height="730" loading="lazy"></div><div class="ba-divider" aria-hidden="true"></div></div><label class="ba-control" for="ba-range"><span>Before</span><input id="ba-range" type="range" min="0" max="100" value="50" aria-label="BeforeとAfterの表示幅"><span>After</span></label>`;
+ case 'ba':return `${title(s)}<div class="ba-comparison"><div class="ba-before"><small>BEFORE</small><strong>マーケ合宿</strong><span>基礎・思考法・実践</span><p>翌日から集客運用開始できるようにしたい</p></div><div class="ba-after"><small>AFTER</small><img src="./assets/cover-after.webp?v=kinetic-20261204" alt="砂丘と赤い立体文字を使ったマーケ合宿の表紙" width="1920" height="880" loading="lazy"></div><div class="ba-divider" aria-hidden="true"></div></div><label class="ba-control" for="ba-range"><span>Before</span><input id="ba-range" type="range" min="0" max="100" value="50" aria-label="BeforeとAfterの表示幅"><span>After</span></label>`;
  case 'hundred':return `${title(s)}<div class="hundred-layout"><strong class="hundred-number" data-counter="100">100</strong><ul>${s.items.map(v=>`<li><span>${esc(v)}</span><b>20</b></li>`).join('')}</ul></div>`;
  case 'testing':return `${title(s)}${sequence(s.items,'testing-flow')}${sub(s)}`;
  case 'service':return `${title(s)}<div class="service-route">${s.items.map((v,i)=>`<div style="--i:${i}"><span class="route-label"><span>${['市場','競合','サービス'][i]}</span><span>${i===2?'設計':'調査'}</span></span></div>`).join('')}<div class="service-progress" aria-hidden="true"><i></i></div></div>`;
@@ -67,9 +74,13 @@ function content(s) {
  }
 }
 
+const themeFor=s=>s.chapter==='technology'?(s.kind==='chapter'?'cyber-cinema':'cyber'):['hero','chapter','finish'].includes(s.kind)?s.theme:['mind','practice'].includes(s.chapter)&&s.theme!=='red'?(s.theme==='paper'?'silver':'graphite'):s.theme;
 const deck=document.querySelector('#deck');
-deck.innerHTML=slides.map((s,i)=>`<section class="slide s-${s.kind} theme-${s.theme}" id="${s.id}" aria-label="${i+1} / ${slides.length} ${esc(s.title.replaceAll('\n',''))}" data-index="${i}" data-theme="${s.theme}">${photoBackground(s)}<div class="canvas">${['hero','chapter','finish','design'].includes(s.kind)?'':`<div class="section-label"><span>${chapterEnglish[s.chapter]}</span><i></i><span>${String(i+1).padStart(2,'0')}</span></div>`}${content(s)}</div></section>`).join('');
+deck.innerHTML=slides.map((s,i)=>`<section class="slide s-${s.kind} theme-${themeFor(s)}" id="${s.id}" aria-label="${i+1} / ${slides.length} ${esc(s.title.replaceAll('\n',''))}" data-index="${i}" data-chapter="${s.chapter}" data-theme="${themeFor(s)}">${photoBackground(s)}${propLayer(s)}<div class="canvas">${['hero','chapter','finish','design'].includes(s.kind)?'':`<div class="section-label"><span>${chapterEnglish[s.chapter]}</span><i></i><span>${String(i+1).padStart(2,'0')}</span></div>`}${content(s)}</div></section>`).join('');
 const sections=[...deck.querySelectorAll('.slide')];
+const kinetic = new KineticDirector({sections,motion:false});
+const sceneCut = new SceneTransition();
+let queuedNavigation = null;
 const photoSections=sections.filter(section=>section.querySelector('.scene-photo'));
 sections.forEach(section=>{section.inert=true;});
 const dialog=document.querySelector('#index-dialog');
@@ -93,6 +104,9 @@ const reduceQuery=matchMedia('(prefers-reduced-motion: reduce)');
 function updateMotion(){
  document.documentElement.classList.toggle('motion-off',!motion);
  stage.setMotion(motion);
+ kinetic.setMotion(motion);
+ document.querySelector('#replay').disabled=!motion;
+ if(!motion){queuedNavigation=null;sceneCut.finish();}
  const button=document.querySelector('#motion-toggle');button.textContent=`動き ${motion?'ON':'OFF'}`;button.setAttribute('aria-pressed',String(motion));
  try{localStorage.setItem('mkc:vivant-motion',motion?'on':'off');}catch{}
 }
@@ -100,12 +114,6 @@ updateMotion();
 reduceQuery.addEventListener('change',event=>{motion=!event.matches;updateMotion();});
 document.querySelector('#motion-toggle').addEventListener('click',()=>{motion=!motion;updateMotion();});
 
-function countUp(el){
- const end=Number(el.dataset.counter),dec=Number(el.dataset.decimals||0);
- if(!motion){el.textContent=end.toFixed(dec);return;}
- const start=performance.now();const duration=1100;
- const step=now=>{if(!motion){el.textContent=end.toFixed(dec);return;}if(!el.closest('.slide').classList.contains('is-active'))return;const p=Math.min(1,(now-start)/duration),ease=1-Math.pow(1-p,4);el.textContent=(end*ease).toFixed(dec);if(p<1)requestAnimationFrame(step);};requestAnimationFrame(step);
-}
 function activate(index,announce=false){
  if(announce)document.querySelector('#announcement').textContent=`${index+1} / ${slides.length} ${slides[index].title.replaceAll('\n','')}`;
  if(index===activeIndex)return;
@@ -116,7 +124,8 @@ function activate(index,announce=false){
  }
  const section=sections[index];section.inert=false;section.classList.add('is-active');
  document.body.dataset.theme=section.dataset.theme;
- const sceneMode=slides[index].kind==='hero'?'cover':slides[index].kind==='chapter'?slides[index].scene:slides[index].kind==='finish'?'finish':'content';
+ document.body.dataset.chapter=slides[index].chapter;
+ const sceneMode=slides[index].chapter==='practice'&&['chapter','finish'].includes(slides[index].kind)?'assembly':slides[index].chapter==='technology'?(slides[index].kind==='chapter'?'cyber':'cyber-content'):slides[index].kind==='hero'?'cover':slides[index].kind==='chapter'?slides[index].scene:slides[index].kind==='finish'?'finish':'content';
  stage.setMode(sceneMode,Math.max(0,Object.keys(chapters).indexOf(slides[index].chapter)-1));
  document.body.dataset.scene=sceneMode;
  document.querySelector('#current').textContent=String(index+1).padStart(2,'0');
@@ -125,18 +134,30 @@ function activate(index,announce=false){
  document.querySelector('#previous').disabled=index===0;
  document.querySelector('#next').disabled=index===slides.length-1;
  history.replaceState(null,'',`#${slides[index].id}`);
- section.querySelectorAll('[data-counter]').forEach(countUp);
+ kinetic.activate(section,index);
 }
 
 function goTo(value,{instant=false,announce=true}={}){
  let index=typeof value==='string'?slides.findIndex(s=>s.id===value):value;
+ if(!Number.isFinite(index)||index<0)return;
  index=Math.max(0,Math.min(slides.length-1,index));
+ if(sceneCut.busy&&!instant){queuedNavigation=index;return;}
+ if(instant){queuedNavigation=null;sceneCut.finish();}
+ if(index===activeIndex&&!instant)return;
  direction=index>=activeIndex?1:-1;document.documentElement.style.setProperty('--direction',direction);
- const direct=instant||!motion||Math.abs(index-activeIndex)>2;
- targetIndex=index;pendingAnnouncement=announce?index:null;
- lockedUntil=performance.now()+(direct?120:820);
- deck.scrollTo({top:sections[index].offsetTop,behavior:direct?'instant':'smooth'});
- if(direct){activate(index,announce);pendingAnnouncement=null;}
+ targetIndex=index;
+ const direct=instant||!motion||activeIndex<0;
+ lockedUntil=performance.now()+(direct?120:1050);
+ const swap=()=>{
+   deck.scrollTo({top:sections[index].offsetTop,behavior:'instant'});
+   activate(index,announce);
+   pendingAnnouncement=null;
+ };
+ if(direct){swap();return;}
+ sceneCut.run(direction,swap,()=>{
+   const queued=queuedNavigation;queuedNavigation=null;
+   if(queued!==null&&queued!==activeIndex)goTo(queued);
+ });
 }
 function nearestIndex(){
  const anchor=deck.scrollTop+deck.clientHeight/2;
@@ -177,9 +198,19 @@ deck.addEventListener('wheel',event=>{
  wheelLatch=true;goTo(activeIndex+Math.sign(wheelSum));wheelSum=0;
 },{passive:false});
 
-document.querySelector('#previous').addEventListener('click',()=>goTo(activeIndex-1));
-document.querySelector('#next').addEventListener('click',()=>goTo(activeIndex+1));
-document.querySelector('#index-open').addEventListener('click',()=>dialog.showModal());
+const navigationIndex=()=>queuedNavigation??(sceneCut.busy?targetIndex:activeIndex);
+document.querySelector('#previous').addEventListener('click',()=>goTo(navigationIndex()-1));
+document.querySelector('#next').addEventListener('click',()=>goTo(navigationIndex()+1));
+function syncSuspended(){
+ const paused=dialog.open||document.hidden;
+ document.documentElement.classList.toggle('motion-suspended',paused);
+ kinetic.setSuspended(paused);stage.setSuspended?.(paused);
+}
+document.querySelector('#index-open').addEventListener('click',()=>{dialog.showModal();syncSuspended();});
+dialog.addEventListener('close',syncSuspended);
+document.addEventListener('visibilitychange',syncSuspended);
+function replay(){if(!motion||sceneCut.busy||activeIndex<0)return;kinetic.activate(sections[activeIndex],activeIndex);stage.replay?.();}
+document.querySelector('#replay').addEventListener('click',replay);
 document.querySelector('#index-close').addEventListener('click',()=>dialog.close());
 dialog.addEventListener('click',event=>{if(event.target===dialog)dialog.close();});
 document.addEventListener('click',event=>{
@@ -197,15 +228,17 @@ document.addEventListener('keydown',event=>{
  if(inButton&&(event.key===' '||event.key==='Enter'))return;
  const forward=['ArrowDown','ArrowRight','PageDown',' '].includes(event.key);
  const back=['ArrowUp','ArrowLeft','PageUp'].includes(event.key);
- if(forward||back){event.preventDefault();goTo(activeIndex+(forward?1:-1));}
+ if(forward||back){event.preventDefault();goTo(navigationIndex()+(forward?1:-1));}
  else if(event.key==='Home'){event.preventDefault();goTo(0);}
  else if(event.key==='End'){event.preventDefault();goTo(slides.length-1);}
- else if(event.key.toLowerCase()==='i')dialog.showModal();
+ else if(event.key.toLowerCase()==='i'){dialog.showModal();syncSuspended();}
+ else if(event.key.toLowerCase()==='r')replay();
+ else if(event.key.toLowerCase()==='p'){motion=!motion;updateMotion();}
  else if(event.key.toLowerCase()==='f')document.querySelector('#fullscreen').click();
 });
 window.addEventListener('hashchange',()=>{const index=slides.findIndex(s=>s.id===location.hash.slice(1));if(index>=0&&index!==activeIndex)goTo(index);});
 let resizeTimer;
-window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>goTo(Math.max(activeIndex,0),{instant:true,announce:false}),120);});
+window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>goTo(Math.max(navigationIndex(),0),{instant:true,announce:false}),120);});
 
 document.querySelector('#ba-range').addEventListener('input',event=>{
  document.querySelector('.ba-comparison').style.setProperty('--reveal',`${100-Number(event.target.value)}%`);
@@ -231,4 +264,11 @@ const initial=slides.findIndex(s=>s.id===location.hash.slice(1));
 requestAnimationFrame(()=>goTo(initial>=0?initial:0,{instant:true,announce:false}));
 
 // Align deep links again after local fonts have established their final metrics.
-document.fonts.ready.then(()=>goTo(Math.max(activeIndex,0),{instant:true,announce:false}));
+document.fonts.ready.then(()=>{if(!sceneCut.busy)goTo(Math.max(activeIndex,0),{instant:true,announce:false});});
+
+window.addEventListener('pointermove',event=>{
+ if(!motion||dialog.open||event.pointerType==='touch')return;
+ stage.nudge?.((event.clientX/window.innerWidth-.5)*2,(event.clientY/window.innerHeight-.5)*2);
+},{passive:true});
+document.documentElement.addEventListener('pointerleave',()=>stage.nudge?.(0,0));
+if(import.meta.hot){import.meta.hot.dispose(()=>{kinetic.dispose();sceneCut.dispose();stage.dispose();});}
