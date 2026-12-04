@@ -4,7 +4,7 @@ import { TextGeometry } from 'three/addons/geometries/TextGeometry.js';
 import { gsap } from 'gsap';
 
 const RED = 0xcb0011;
-const MODES = new Set(['cover', 'desert', 'board', 'relief', 'assembly', 'cyber', 'cyber-content', 'content', 'finish']);
+const MODES = new Set(['cover', 'desert', 'board', 'relief', 'assembly', 'v-finale', 'cyber', 'cyber-content', 'content', 'finish']);
 const TAU = Math.PI * 2;
 const clamp = THREE.MathUtils.clamp;
 
@@ -119,6 +119,7 @@ export class CinematicScene {
     this._timeline = null;
     this._contextLost = false;
     this._suspended = false;
+    this._cyberTransition = 0;
     this._elapsed = 0;
     this._lastTick = 0;
     this._lastDraw = 0;
@@ -159,6 +160,7 @@ export class CinematicScene {
       this._buildBoard();
       this._buildRelief();
       this._buildAssembly();
+      this._buildVFinale();
       this._buildCyber();
       this.available = true;
       canvas.dataset.sceneStatus = 'ready';
@@ -592,6 +594,7 @@ export class CinematicScene {
       brush.anisotropy = Math.min(8, this.renderer.capabilities.getMaxAnisotropy());
       this._textures.add(brush);
     }
+    this._metalBrush = brush;
     const graphite = new THREE.MeshStandardMaterial({ color: 0x343a40, metalness: 0.44, roughness: 0.67, bumpMap: brush, bumpScale: 0.025 });
     const silver = new THREE.MeshStandardMaterial({ color: 0x8b9298, metalness: 0.55, roughness: 0.59, bumpMap: brush, bumpScale: 0.022 });
     const edge = new THREE.MeshStandardMaterial({ color: 0x565e66, metalness: 0.5, roughness: 0.62, bumpMap: brush, bumpScale: 0.025 });
@@ -712,6 +715,85 @@ export class CinematicScene {
     this.scene.add(this.assembly);
   }
 
+  _buildVFinale() {
+    this.vFinale = new THREE.Group();
+    this.vFinale.name = 'laminated-v-finale';
+    this._vFinalePieces = [];
+    const silver = new THREE.MeshStandardMaterial({ color: 0xa0a5aa, roughness: 0.60, metalness: 0.48, bumpMap: this._metalBrush, bumpScale: 0.018 });
+    const steel = new THREE.MeshStandardMaterial({ color: 0x626b74, roughness: 0.66, metalness: 0.42, bumpMap: this._metalBrush, bumpScale: 0.025 });
+    const graphite = new THREE.MeshStandardMaterial({ color: 0x14191f, roughness: 0.76, metalness: 0.3 });
+    const sides = new THREE.MeshStandardMaterial({ color: 0x343a42, roughness: 0.66, metalness: 0.46 });
+    this._vFinaleRed = new THREE.MeshStandardMaterial({ color: RED, emissive: 0x590004, emissiveIntensity: 0.32, roughness: 0.62, metalness: 0.14 });
+    const outline = [[-11, 13], [-5, 13], [0, -4.5], [5, 13], [11, 13], [3.2, -13], [-3.2, -13]];
+    const shapeFrom = polygon => {
+      const shape = new THREE.Shape();
+      polygon.forEach(([x, y], index) => index ? shape.lineTo(x, y) : shape.moveTo(x, y));
+      shape.closePath();
+      return shape;
+    };
+    const geometryFrom = (polygon, depth) => new THREE.ExtrudeGeometry(shapeFrom(polygon), {
+      depth, bevelEnabled: true, bevelSize: 0.025, bevelThickness: 0.035, bevelSegments: 1,
+    });
+    this._vFinaleBack = new THREE.Mesh(geometryFrom(outline, 0.58), [graphite, sides]);
+    this._vFinaleBack.position.z = -1.15;
+    this._vFinaleBack.castShadow = this._vFinaleBack.receiveShadow = true;
+    this._vFinaleLaminate = new THREE.Mesh(geometryFrom(outline, 0.22), this._vFinaleRed);
+    this._vFinaleLaminate.scale.set(1.015, 1.009, 1);
+    this._vFinaleLaminate.position.z = -0.35;
+    this.vFinale.add(this._vFinaleBack, this._vFinaleLaminate);
+    const clipY = (polygon, bound, above) => {
+      const output = [];
+      for (let i = 0; i < polygon.length; i += 1) {
+        const a = polygon[(i + polygon.length - 1) % polygon.length];
+        const b = polygon[i];
+        const inA = above ? a[1] >= bound : a[1] <= bound;
+        const inB = above ? b[1] >= bound : b[1] <= bound;
+        if (inA !== inB) {
+          const t = (bound - a[1]) / (b[1] - a[1]);
+          output.push([a[0] + (b[0] - a[0]) * t, bound]);
+        }
+        if (inB) output.push(b);
+      }
+      return output;
+    };
+    for (const side of [-1, 1]) {
+      const leg = side === -1
+        ? [[-11, 13], [-5, 13], [0, -4.5], [0, -13], [-3.2, -13]]
+        : [[5, 13], [11, 13], [3.2, -13], [0, -13], [0, -4.5]];
+      for (let band = 0; band < 6; band += 1) {
+        const low = -13 + band * 26 / 6 + 0.055;
+        const high = -13 + (band + 1) * 26 / 6 - 0.055;
+        const polygon = clipY(clipY(leg, low, true), high, false);
+        const centerX = (Math.min(...polygon.map(p => p[0])) + Math.max(...polygon.map(p => p[0]))) / 2;
+        const centerY = (low + high) / 2;
+        const geometry = geometryFrom(polygon, 0.48);
+        geometry.translate(-centerX, -centerY, 0);
+        const face = side === 1 && band === 4 ? this._vFinaleRed : side === -1 && band === 2 ? graphite : band % 3 === 0 ? steel : silver;
+        const mesh = new THREE.Mesh(geometry, [face, sides]);
+        mesh.position.set(centerX, centerY, 0);
+        mesh.castShadow = mesh.receiveShadow = true;
+        this._vFinalePieces.push({ mesh, home: mesh.position.clone(), side, band });
+        this.vFinale.add(mesh);
+      }
+    }
+    this._vFinaleFan = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.65, metalness: 0.48 }), 28);
+    this._vFinaleFan.frustumCulled = false;
+    this._vFinaleFan.castShadow = true;
+    this._vFinaleFanData = [];
+    const color = new THREE.Color();
+    for (const side of [-1, 1]) for (let index = 0; index < 14; index += 1) {
+      const slot = this._vFinaleFanData.length;
+      this._vFinaleFanData.push({ side, index, length: 26 + index * 0.1 });
+      color.set(index === 13 ? RED : index % 3 === 0 ? 0x777e86 : 0x424a53);
+      this._vFinaleFan.setColorAt(slot, color);
+    }
+    this._vFinaleMatrix = new THREE.Object3D();
+    this.vFinale.add(this._vFinaleFan);
+    this.vFinale.position.set(17.5, 2, -5);
+    this.vFinale.rotation.y = -0.13;
+    this.scene.add(this.vFinale);
+  }
+
   _buildCyber() {
     this.cyber = new THREE.Group();
     this.cyber.name = 'layered-cold-network';
@@ -767,6 +849,10 @@ export class CinematicScene {
       color.set(node.kind === 2 ? 0x8fb7c8 : node.kind === 1 ? 0x55778e : 0x344f67);
       nodeMesh.setColorAt(index, color);
     });
+    nodeMesh.material.transparent = true;
+    nodeMesh.material.opacity = 0.25;
+    nodeMesh.material.depthWrite = false;
+    this.networkNodes = nodeMesh;
     this.cyber.add(nodeMesh);
     const linePositions = [];
     const lineColors = [];
@@ -828,8 +914,136 @@ export class CinematicScene {
     this.networkPackets = new THREE.Points(packetGeometry, packetMaterial);
     this.networkPackets.frustumCulled = false;
     this.cyber.add(this.networkPackets);
+    this._buildCyberFilaments();
     this.cyber.position.set(1.3, 4.7, -4);
     this.scene.add(this.cyber);
+  }
+
+  _buildCyberFilaments() {
+    this.filamentCloud = new THREE.Group();
+    this.filamentCloud.name = 'living-blue-filament-cloud';
+    this.filamentCloud.position.set(11, 1.5, -12);
+    this.cyber.add(this.filamentCloud);
+    let seed = 418993;
+    const random = () => {
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      return seed / 4294967296;
+    };
+    const pointPositions = [];
+    const pointDensity = [];
+    const linePositions = [];
+    const lineDensity = [];
+    const strands = [];
+    const connect = (a, b, density) => {
+      linePositions.push(...a, ...b);
+      lineDensity.push(density, density);
+    };
+    for (let strand = 0; strand < 192; strand += 1) {
+      const phase = random() * TAU;
+      const phase2 = random() * TAU;
+      const offsetY = (random() - 0.5) * 10.5;
+      const offsetZ = (random() - 0.5) * 13;
+      const density = 0.32 + random() * 0.68;
+      const points = [];
+      for (let step = 0; step < 128; step += 1) {
+        const u = step / 127 * 2 - 1;
+        const taper = 0.36 + 0.64 * Math.sqrt(Math.max(0, 1 - u * u));
+        const point = [
+          u * 20 + Math.sin(u * 5.1 + phase) * 2.1,
+          (Math.sin(u * 2.8 + phase) * 3.4 + Math.sin(u * 9.2 + phase2) * 1.2 + offsetY) * taper,
+          (Math.cos(u * 3.1 + phase) * 4.5 + Math.sin(u * 8.3 + phase2) * 1.7 + offsetZ) * taper,
+        ];
+        pointPositions.push(...point);
+        pointDensity.push(density);
+        if (step) connect(points[step - 1], point, density);
+        points.push(point);
+      }
+      if (strand) {
+        for (let step = 4; step < 124; step += 4) {
+          const a = points[step];
+          const b = strands[strand - 1][step];
+          if (Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) < 3.0) connect(a, b, density * 0.55);
+        }
+      }
+      strands.push(points);
+    }
+    const vertexShader = `
+      uniform float uTime;
+      uniform float uConverge;
+      uniform float uPixelRatio;
+      attribute float aDensity;
+      varying float vAlpha;
+      varying float vTint;
+      void main() {
+        vec3 p = position;
+        p.x += sin(p.y * 0.33 + uTime * 0.22) * 0.55;
+        p.y += sin(p.x * 0.16 + uTime * 0.24) * 0.70 + cos(p.z * 0.31 - uTime * 0.18) * 0.45;
+        p.z += sin(p.x * 0.20 + p.y * 0.28 + uTime * 0.19) * 0.70;
+        float c = smoothstep(0.0, 1.0, uConverge);
+        float angle = c * (1.05 + sin(p.y * 0.17) * 0.28);
+        p.xz = mat2(cos(angle), -sin(angle), sin(angle), cos(angle)) * p.xz;
+        p *= mix(vec3(1.0), vec3(0.25, 0.34, 0.35), c);
+        p += vec3(-5.0, 0.1, 4.0) * c;
+        vec4 mv = modelViewMatrix * vec4(p, 1.0);
+        gl_Position = projectionMatrix * mv;
+        gl_PointSize = clamp(220.0 / max(8.0, -mv.z), 1.6, 5.6) * uPixelRatio * (1.0 + c * 0.18);
+        vAlpha = aDensity * smoothstep(-135.0, -13.0, mv.z) * (1.0 + c * 0.38);
+        vTint = 0.5 + sin(position.x * 0.12 + position.z * 0.18 + aDensity * 3.0) * 0.5;
+      }
+    `;
+    const geometry = (positions, density) => {
+      const result = new THREE.BufferGeometry();
+      result.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+      result.setAttribute('aDensity', new THREE.Float32BufferAttribute(density, 1));
+      return result;
+    };
+    const uniforms = () => ({ uTime: { value: 0 }, uConverge: { value: 0 }, uPixelRatio: { value: 1 }, uOpacity: { value: 0.13 } });
+    const lineMaterial = new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, uniforms: uniforms(), vertexShader,
+      fragmentShader: `
+        uniform float uOpacity;
+        varying float vAlpha;
+        varying float vTint;
+        void main() {
+          vec3 blue = mix(vec3(0.04, 0.14, 0.31), vec3(0.12, 0.34, 0.60), vTint);
+          gl_FragColor = vec4(blue, vAlpha * uOpacity);
+          #include <tonemapping_fragment>
+          #include <colorspace_fragment>
+        }
+      `,
+    });
+    const pointMaterial = new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, uniforms: uniforms(), vertexShader,
+      fragmentShader: `
+        uniform float uOpacity;
+        varying float vAlpha;
+        varying float vTint;
+        void main() {
+          float radius = length(gl_PointCoord - 0.5);
+          float alpha = exp(-radius * radius * 10.0) * vAlpha * uOpacity;
+          vec3 blue = mix(vec3(0.035, 0.11, 0.29), vec3(0.08, 0.23, 0.55), vTint);
+          gl_FragColor = vec4(blue, alpha);
+          #include <tonemapping_fragment>
+          #include <colorspace_fragment>
+        }
+      `,
+    });
+    this.filamentLines = new THREE.LineSegments(geometry(linePositions, lineDensity), lineMaterial);
+    this.filamentPoints = new THREE.Points(geometry(pointPositions, pointDensity), pointMaterial);
+    this.filamentLines.frustumCulled = this.filamentPoints.frustumCulled = false;
+    this.filamentCloud.add(this.filamentLines, this.filamentPoints);
+    const flakeGeometry = new THREE.PlaneGeometry(1, 1);
+    const flakeMaterial = new THREE.MeshStandardMaterial({ color: 0x8197a9, metalness: 0.35, roughness: 0.64, transparent: true, opacity: 0.31, depthWrite: false, side: THREE.DoubleSide });
+    this.cyberFlakes = new THREE.InstancedMesh(flakeGeometry, flakeMaterial, 36);
+    this.cyberFlakes.frustumCulled = false;
+    this._cyberFlakeData = Array.from({ length: 36 }, () => ({
+      position: new THREE.Vector3((random() - 0.5) * 49, (random() - 0.5) * 26, (random() - 0.5) * 36),
+      rotation: new THREE.Euler(random() * 2.4, random() * 2.4, random() * TAU),
+      size: 0.12 + random() * 0.48,
+      phase: random() * TAU,
+    }));
+    this._cyberFlakeMatrix = new THREE.Object3D();
+    this.filamentCloud.add(this.cyberFlakes);
   }
 
   async _loadTitle() {
@@ -913,6 +1127,8 @@ export class CinematicScene {
         return portrait
           ? { from: [27, 28, 66], to: [22, 22, 54], target: [11.7, 3, -6], arc: 0.09, period: 9 }
           : { from: [29, 25, 49], to: [15.5, 16, 35], target: [-0.4, 4.7, -6], arc: 0.13, period: 9 };
+      case 'v-finale':
+        return { from: [31, 21, 67], to: [18, 13, 52], target: [-2.5, 3.1, -7], arc: 0.10, period: 10.5 };
       case 'cyber':
         return { from: [20, 14, 48], to: [7, 7.5, 22], target: [6, 4, -36], arc: 0.13, period: 10.8 };
       case 'cyber-content':
@@ -945,7 +1161,7 @@ export class CinematicScene {
       const scale = this.mode === 'cover' ? 0.5 : this.mode === 'cyber-content' ? 0.15 : 1;
       this.camera.position.y += Math.sin(phase * 1.25) * 1.35 * ramp * scale;
       this.camera.position.z += Math.sin(phase * 0.75) * 1.05 * ramp * scale;
-      const pointerScale = this.mode === 'cyber-content' ? 0.22 : this.mode === 'assembly' ? 0.4 : 1;
+      const pointerScale = this.mode === 'cyber-content' ? 0.22 : this.mode === 'assembly' || this.mode === 'v-finale' ? 0.4 : 1;
       this.camera.position.x += this._pointer.x * (this.camera.aspect < 0.8 ? 0.4 : 1.25) * pointerScale;
       this.camera.position.y += this._pointer.y * 0.65 * pointerScale;
       this._lookAt.x += this._pointer.x * 0.18 * pointerScale;
@@ -1032,14 +1248,39 @@ export class CinematicScene {
     }
     if ((this.mode === 'cyber' || this.mode === 'cyber-content') && this.networkPackets) {
       const background = this.mode === 'cyber-content';
+      const convergence = moving ? (this._cyberTransition || 0) : 0;
       this.networkPackets.material.uniforms.uTime.value = time * (background ? 0.35 : 1);
       this.networkPackets.material.uniforms.uPixelRatio.value = this.renderer.getPixelRatio();
-      this.networkPackets.material.uniforms.uOpacity.value = background ? 0.65 : 1;
-      this.networkLines.material.opacity = (background ? 0.34 : 0.48) * (0.3 + reveal * 0.7);
+      this.networkPackets.material.uniforms.uOpacity.value = (background ? 0.22 : 0.35) * (1 - convergence * 0.7);
+      this.networkLines.material.opacity = (background ? 0.06 : 0.10) * (0.3 + reveal * 0.7) * (1 - convergence * 0.75);
+      this.networkNodes.material.opacity = (background ? 0.08 : 0.12) * (1 - convergence * 0.75);
       for (const { mesh, home, angle, phase } of this._cyberPanels) {
         mesh.position.copy(home);
         mesh.position.y += moving ? Math.sin(time * 0.55 + phase) * (background ? 0.10 : 0.28) : 0;
         mesh.rotation.y = angle + (moving ? Math.sin(time * 0.4 + phase) * 0.035 : 0);
+        mesh.material.opacity = 0.035 * (1 - convergence * 0.8);
+        mesh.children[0].material.opacity = 0.09 * (1 - convergence * 0.8);
+      }
+      if (this.filamentLines) {
+        for (const [index, object] of [this.filamentLines, this.filamentPoints].entries()) {
+          object.material.uniforms.uTime.value = time * (background ? 0.55 : 1);
+          object.material.uniforms.uConverge.value = convergence;
+          object.material.uniforms.uPixelRatio.value = this.renderer.getPixelRatio();
+          object.material.uniforms.uOpacity.value = index ? (background ? 0.46 : 0.62) : (background ? 0.18 : 0.25);
+        }
+        this._cyberFlakeData.forEach((flake, index) => {
+          const p = this._cyberFlakeMatrix.position;
+          p.copy(flake.position).multiplyScalar(1 - convergence * 0.66);
+          p.x += -5 * convergence + (moving ? Math.sin(time * 0.17 + flake.phase) * 0.6 : 0);
+          p.y += moving ? Math.sin(time * 0.22 + flake.phase) * 0.45 : 0;
+          p.z += 4 * convergence;
+          this._cyberFlakeMatrix.rotation.copy(flake.rotation);
+          this._cyberFlakeMatrix.rotation.y += moving ? Math.sin(time * 0.18 + flake.phase) * 0.3 : 0;
+          this._cyberFlakeMatrix.scale.set(flake.size, flake.size * 0.56, 1);
+          this._cyberFlakeMatrix.updateMatrix();
+          this.cyberFlakes.setMatrixAt(index, this._cyberFlakeMatrix.matrix);
+        });
+        this.cyberFlakes.instanceMatrix.needsUpdate = true;
       }
     }
     if (this.mode === 'assembly') {
@@ -1064,6 +1305,29 @@ export class CinematicScene {
       }
       position.needsUpdate = true;
       this._assemblyGuides.material.opacity = expansion * 0.48;
+    }
+    if (this.mode === 'v-finale') {
+      const expansion = moving ? (0.5 + Math.cos(time * TAU / 9) * 0.5) ** 2.2 : 0;
+      for (const { mesh, home, side, band } of this._vFinalePieces) {
+        mesh.position.copy(home);
+        mesh.position.x += side * (1.5 + band * 0.26) * expansion;
+        mesh.position.y += (band - 2.5) * 0.85 * expansion;
+        mesh.position.z += (1.5 + band * 0.24) * expansion;
+        mesh.rotation.set(0, side * 0.16 * expansion, side * 0.035 * expansion);
+      }
+      this._vFinaleBack.position.z = -1.15 - expansion * 1.1;
+      this._vFinaleLaminate.position.z = -0.35 - expansion * 0.35;
+      this._vFinaleRed.emissiveIntensity = 0.24 + (1 - expansion) * 0.4;
+      this._vFinaleFanData.forEach(({ side, index, length }, slot) => {
+        const angle = side * (0.37 + (0.02 + index * 0.012) * expansion);
+        const matrix = this._vFinaleMatrix;
+        matrix.position.set(Math.sin(angle) * length / 2, -13 + Math.cos(angle) * length / 2, -1.6 - index * 0.045);
+        matrix.rotation.set(0, 0, -angle);
+        matrix.scale.set(0.065, length, 0.11);
+        matrix.updateMatrix();
+        this._vFinaleFan.setMatrixAt(slot, matrix.matrix);
+      });
+      this._vFinaleFan.instanceMatrix.needsUpdate = true;
     }
   }
 
@@ -1107,23 +1371,24 @@ export class CinematicScene {
     this.board.visible = nextMode === 'board';
     this.relief.visible = nextMode === 'relief';
     this.assembly.visible = nextMode === 'assembly';
+    this.vFinale.visible = nextMode === 'v-finale';
     const cyber = nextMode === 'cyber' || nextMode === 'cyber-content';
     this.cyber.visible = cyber;
     this.scene.background.set(desert ? 0x050403 : cyber ? 0x030810 : 0x030303);
     this.scene.fog.color.set(desert ? 0x080503 : cyber ? 0x030810 : 0x030303);
     this.scene.fog.near = desert ? 50 : 85;
     this.scene.fog.far = desert ? 135 : 180;
-    const industrial = nextMode === 'board' || nextMode === 'assembly';
+    const industrial = nextMode === 'board' || nextMode === 'assembly' || nextMode === 'v-finale' || cyber;
     this.sun.color.set(desert ? 0xffd5a0 : industrial ? 0xe4e8ef : 0xffe2ce);
     this.ambient.color.set(industrial ? 0xbac9d4 : 0xe4c89d);
-    this.fill.color.set(nextMode === 'assembly' ? 0xe0e7ef : 0xfff1da);
-    this.rim.color.set(nextMode === 'assembly' ? 0xe5ecf2 : 0xd73422);
+    this.fill.color.set(industrial ? 0xe0e7ef : 0xfff1da);
+    this.rim.color.set(cyber ? 0x86b4d2 : nextMode === 'assembly' || nextMode === 'v-finale' ? 0xe5ecf2 : 0xd73422);
     this.sun.position.set(desert ? -35 : -25, desert ? 23 : 30, desert ? -25 : 24);
     this.sun.intensity = desert ? 3.1 : 3.6;
-    this.sun.shadow.normalBias = nextMode === 'assembly' ? 0.035 : 0.16;
+    this.sun.shadow.normalBias = nextMode === 'assembly' || nextMode === 'v-finale' ? 0.035 : 0.16;
     this.ambient.intensity = desert ? 0.64 : 1.15;
     this.fill.intensity = desert ? 0.44 : 0.72;
-    this.rim.intensity = nextMode === 'relief' || nextMode === 'assembly' ? 2.0 : 1.25;
+    this.rim.intensity = nextMode === 'relief' || nextMode === 'assembly' || nextMode === 'v-finale' ? 2.0 : 1.25;
     this.renderer.shadowMap.enabled = !cyber;
     this.board.rotation.y = ((nextChapter % 3) - 1) * 0.045;
     this.renderer.shadowMap.needsUpdate = true;
@@ -1161,6 +1426,12 @@ export class CinematicScene {
     this._pointerTarget.set(clamp(Number(x) || 0, -1, 1), clamp(Number(y) || 0, -1, 1));
   }
 
+  setCyberTransition(progress = 0) {
+    this._cyberTransition = clamp(Number(progress) || 0, 0, 1);
+    if (!this.motionEnabled || this.disposed || !this.available || this._suspended || document.hidden) return;
+    if (this.mode === 'cyber' || this.mode === 'cyber-content') this._render();
+  }
+
   resize() {
     if (!this.available || this.disposed) return;
     const bounds = this.canvas.getBoundingClientRect();
@@ -1188,8 +1459,8 @@ export class CinematicScene {
     if (!this.available || this.disposed || this._contextLost || this._suspended || document.hidden) return;
     this._updateObjects();
     this._updateCamera();
-    const shadowInterval = this.mode === 'assembly' ? 0.033 : 0.066;
-    if (this.motionEnabled && ['cover', 'board', 'relief', 'assembly'].includes(this.mode) && this._elapsed - this._lastShadow > shadowInterval) {
+    const shadowInterval = this.mode === 'assembly' || this.mode === 'v-finale' ? 0.033 : 0.066;
+    if (this.motionEnabled && ['cover', 'board', 'relief', 'assembly', 'v-finale'].includes(this.mode) && this._elapsed - this._lastShadow > shadowInterval) {
       this.renderer.shadowMap.needsUpdate = true;
       this._lastShadow = this._elapsed;
     }

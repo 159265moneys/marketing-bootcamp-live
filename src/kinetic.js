@@ -257,13 +257,13 @@ export class KineticDirector {
     headings.forEach(({ element, glyphs }, index) => {
       this._mark([element], 'kinetic-diagram-node');
       this._mark([element], 'kinetic-heading');
-      this._loop({ repeatDelay: 1.8 + index * 0.25 })
-        .to(element, { '--kinetic-hot': 0.8, duration: 0.22 })
-        .to(element, { '--kinetic-scan': '100%', duration: 1.4, ease: 'none' })
-        .to(glyphs, { color: accent, duration: 0.22,
-          stagger: { amount: Math.min(0.8, glyphs.length * 0.035), yoyo: true, repeat: 1 }, ease: 'sine.inOut' }, '<')
+      this._loop({ repeatDelay: 4.8 + index * 0.5 })
+        .to(element, { '--kinetic-hot': 0.8, duration: 0.6, ease: 'sine.inOut' })
+        .to(element, { '--kinetic-scan': '100%', duration: 2.8, ease: 'sine.inOut' })
+        .to(glyphs, { color: accent, duration: 0.7,
+          stagger: { amount: Math.min(1.4, glyphs.length * 0.07), yoyo: true, repeat: 1 }, ease: 'sine.inOut' }, '<')
         .set(glyphs, { clearProps: 'color' })
-        .to(element, { '--kinetic-hot': 0, duration: 0.4 })
+        .to(element, { '--kinetic-hot': 0, duration: 0.8, ease: 'sine.inOut' })
         .set(element, { '--kinetic-scan': '0%' });
     });
     const ordinary = body.filter(node => !node.classList.contains('kinetic-diagram-node')
@@ -283,13 +283,14 @@ export class KineticDirector {
   _cycle(nodes, options = {}) {
     if (!nodes.length) return;
     this._mark(nodes, 'kinetic-diagram-node');
-    const loop = this._loop({ repeatDelay: options.rest ?? 0.6 });
+    const loop = this._loop({ repeatDelay: (options.rest ?? 0.6) * 2.4 });
     nodes.forEach(node => {
-      loop.to(node, { '--kinetic-hot': 1, duration: 0.25, ease: 'power2.out' })
-        .to(node, { '--kinetic-scan': '100%', duration: options.duration || 0.55, ease: 'none' })
-        .to(node, { '--kinetic-hot': 0, '--kinetic-scan': '0%', duration: 0.22 });
+      loop.to(node, { '--kinetic-hot': 1, duration: 0.6, ease: 'sine.inOut' })
+        .to(node, { '--kinetic-scan': '100%', duration: (options.duration || 0.55) * 2.4, ease: 'sine.inOut' })
+        .to(node, { '--kinetic-hot': 0, duration: 0.65, ease: 'sine.inOut' });
       const number = node.querySelector('.step-number');
       if (number) loop.fromTo(number, { scale: 1 }, { scale: 1.22, rotation: -5, duration: 0.23, yoyo: true, repeat: 1 }, '<');
+      loop.set(node, { '--kinetic-scan': '0%' });
     });
   }
 

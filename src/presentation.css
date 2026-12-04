@@ -17,3 +17,6 @@
 @media(max-width:900px){.chrome .toolbar{gap:17px}.toolbar button{font-size:11px}}
 @media(max-width:600px){.chrome .toolbar{gap:12px}#replay .replay-label{display:none}#replay .replay-symbol{font-size:20px}.toolbar button{font-size:10px}.s-chapter .chapter-kicker span{font-size:28px}.chapter-topics:before{top:-11px}.hero-baseline:before{top:-17px}.scene-cut .cut-plane{inset:-3% -40%}}
 @media print{.scene-cut,#replay{display:none!important}}
+.cyber-veil{position:absolute;inset:0;background:#02060d;opacity:0;pointer-events:none}
+.scene-cut[data-style="cyber"] .cut-plane,.scene-cut[data-style="cyber"] .cut-line{display:none}
+.scene-cut[data-style="cut"] .cyber-veil{display:none}

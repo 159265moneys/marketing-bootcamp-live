@@ -19,7 +19,7 @@ const sequence = (values,cls='') => `<ol class="sequence ${cls}">${values.map((v
 const ticker = (values,cls='') => `<div class="ticker ${cls}" aria-hidden="true"><div>${[...values,...values].map(v=>`<span>${esc(v)}</span>`).join('')}</div></div>`;
 const photoBackgrounds={brand:'flag'};
 const photoBackground=s=>photoBackgrounds[s.kind]?`<div class="scene-photo" aria-hidden="true"><img src="./assets/${photoBackgrounds[s.kind]}.webp" alt="" width="512" height="512" loading="lazy" decoding="async"></div>`:'';
-const propSprites={concept:'maze',decisions:'hourglass',security:'chip',making:'modules'};
+const propSprites={concept:'maze',decisions:'hourglass',security:'chip'};
 const propLayer=s=>propSprites[s.kind]?`<div class="prop-layer" aria-hidden="true"><i class="object-sprite sprite-${propSprites[s.kind]}"></i></div>`:'';
 const headlineMarkup=lines=>lines.map((line,i)=>i===lines.length-1?`<em>${esc(line)}</em>`:esc(line)).join('<br>');
 
@@ -78,6 +78,19 @@ const themeFor=s=>s.chapter==='technology'?(s.kind==='chapter'?'cyber-cinema':'c
 const deck=document.querySelector('#deck');
 deck.innerHTML=slides.map((s,i)=>`<section class="slide s-${s.kind} theme-${themeFor(s)}" id="${s.id}" aria-label="${i+1} / ${slides.length} ${esc(s.title.replaceAll('\n',''))}" data-index="${i}" data-chapter="${s.chapter}" data-theme="${themeFor(s)}">${photoBackground(s)}${propLayer(s)}<div class="canvas">${['hero','chapter','finish','design'].includes(s.kind)?'':`<div class="section-label"><span>${chapterEnglish[s.chapter]}</span><i></i><span>${String(i+1).padStart(2,'0')}</span></div>`}${content(s)}</div></section>`).join('');
 const sections=[...deck.querySelectorAll('.slide')];
+const cyberRedTargets={
+ 'chapter-technology':'.chapter-english',
+ web:'.web-stack>div:first-child .web-term:first-child',
+ 'git-and-github':'.git-compare>section:first-child>strong',
+ repository:'.repo-files>strong',
+ 'commit-push':'#git-local-state',
+ 'git-commands':'.command-list>div:last-child code',
+ 'github-pages':'.publish-flow>div:last-child>strong',
+ security:'.security-terms>li:nth-child(4)',
+ prompt:'.prompt-flow>.group:first-child>h3',
+ research:'.research-list>li:first-child>span:last-child',
+};
+for(const [id,selector] of Object.entries(cyberRedTargets))document.getElementById(id)?.querySelector(selector)?.classList.add('cyber-red');
 const kinetic = new KineticDirector({sections,motion:false});
 const sceneCut = new SceneTransition();
 let queuedNavigation = null;
@@ -115,7 +128,8 @@ reduceQuery.addEventListener('change',event=>{motion=!event.matches;updateMotion
 document.querySelector('#motion-toggle').addEventListener('click',()=>{motion=!motion;updateMotion();});
 
 function activate(index,announce=false){
- if(announce)document.querySelector('#announcement').textContent=`${index+1} / ${slides.length} ${slides[index].title.replaceAll('\n','')}`;
+ if(slides[index].id==='design')document.querySelector('#announcement').textContent='';
+ else if(announce)document.querySelector('#announcement').textContent=`${index+1} / ${slides.length} ${slides[index].title.replaceAll('\n','')}`;
  if(index===activeIndex)return;
  const prev=activeIndex;activeIndex=index;targetIndex=index;
  if(prev>=0){
@@ -123,9 +137,17 @@ function activate(index,announce=false){
    sections[prev].classList.remove('is-active');sections[prev].inert=true;
  }
  const section=sections[index];section.inert=false;section.classList.add('is-active');
+ const readingDemo=slides[index].id==='design';
+ if(readingDemo&&dialog.open){dialog.close();syncSuspended();}
+ document.body.dataset.readingDemo=String(readingDemo);
+ document.querySelectorAll('.chrome,.progress-track,.skip-link').forEach(element=>{
+   if(readingDemo&&element.contains(document.activeElement))deck.focus({preventScroll:true});
+   element.inert=readingDemo;
+   if(readingDemo)element.setAttribute('aria-hidden','true');else element.removeAttribute('aria-hidden');
+ });
  document.body.dataset.theme=section.dataset.theme;
  document.body.dataset.chapter=slides[index].chapter;
- const sceneMode=slides[index].chapter==='practice'&&['chapter','finish'].includes(slides[index].kind)?'assembly':slides[index].chapter==='technology'?(slides[index].kind==='chapter'?'cyber':'cyber-content'):slides[index].kind==='hero'?'cover':slides[index].kind==='chapter'?slides[index].scene:slides[index].kind==='finish'?'finish':'content';
+ const sceneMode=slides[index].kind==='finish'?'v-finale':slides[index].kind==='making'?'relief':slides[index].chapter==='practice'&&slides[index].kind==='chapter'?'assembly':slides[index].chapter==='technology'?(slides[index].kind==='chapter'?'cyber':'cyber-content'):slides[index].kind==='hero'?'cover':slides[index].kind==='chapter'?slides[index].scene:'content';
  stage.setMode(sceneMode,Math.max(0,Object.keys(chapters).indexOf(slides[index].chapter)-1));
  document.body.dataset.scene=sceneMode;
  document.querySelector('#current').textContent=String(index+1).padStart(2,'0');
@@ -147,7 +169,8 @@ function goTo(value,{instant=false,announce=true}={}){
  direction=index>=activeIndex?1:-1;document.documentElement.style.setProperty('--direction',direction);
  targetIndex=index;
  const direct=instant||!motion||activeIndex<0;
- lockedUntil=performance.now()+(direct?120:1050);
+ const cyberCut=slides[index].chapter==='technology'||slides[Math.max(activeIndex,0)].chapter==='technology';
+ lockedUntil=performance.now()+(direct?120:cyberCut?1750:1050);
  const swap=()=>{
    deck.scrollTo({top:sections[index].offsetTop,behavior:'instant'});
    activate(index,announce);
@@ -157,7 +180,7 @@ function goTo(value,{instant=false,announce=true}={}){
  sceneCut.run(direction,swap,()=>{
    const queued=queuedNavigation;queuedNavigation=null;
    if(queued!==null&&queued!==activeIndex)goTo(queued);
- });
+ },{style:cyberCut?'cyber':'cut',from:sections[activeIndex]?.querySelector('.canvas'),to:sections[index].querySelector('.canvas'),field:value=>stage.setCyberTransition?.(value)});
 }
 function nearestIndex(){
  const anchor=deck.scrollTop+deck.clientHeight/2;
@@ -231,7 +254,7 @@ document.addEventListener('keydown',event=>{
  if(forward||back){event.preventDefault();goTo(navigationIndex()+(forward?1:-1));}
  else if(event.key==='Home'){event.preventDefault();goTo(0);}
  else if(event.key==='End'){event.preventDefault();goTo(slides.length-1);}
- else if(event.key.toLowerCase()==='i'){dialog.showModal();syncSuspended();}
+ else if(event.key.toLowerCase()==='i'&&slides[activeIndex]?.id!=='design'){dialog.showModal();syncSuspended();}
  else if(event.key.toLowerCase()==='r')replay();
  else if(event.key.toLowerCase()==='p'){motion=!motion;updateMotion();}
  else if(event.key.toLowerCase()==='f')document.querySelector('#fullscreen').click();

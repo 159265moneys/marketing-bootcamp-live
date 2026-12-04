@@ -47,3 +47,11 @@ body[data-theme=graphite] #progress{background:#cbd2d9}body[data-chapter=technol
 .slide[data-chapter=practice] .kinetic-diagram-node:not(.kinetic-heading):after{background:linear-gradient(90deg,transparent 42%,color-mix(in srgb,var(--accent) 24%,transparent) 49%,transparent 56%);background-size:220% 100%;background-position:var(--kinetic-scan) 0;box-shadow:inset 3px 0 var(--accent)}
 .slide:before,.slide:after{animation-play-state:paused!important}.slide.is-active:before,.slide.is-active:after{animation-play-state:running!important}.motion-suspended .slide:before,.motion-suspended .slide:after{animation-play-state:paused!important}
 .s-finish[data-chapter=practice]{background:linear-gradient(90deg,rgba(3,5,7,.96) 0%,rgba(3,5,7,.87) 38%,rgba(3,5,7,.3) 78%,rgba(3,5,7,.1))}.s-finish[data-chapter=practice] .finish-title em{color:#f0f2f4}
+/* The reading-order experiment must contain only its five text passages. */
+body[data-reading-demo="true"] .chrome,body[data-reading-demo="true"] .progress-track,body[data-reading-demo="true"] .skip-link{visibility:hidden!important;pointer-events:none!important}
+/* Reuse the V relief as graphite architecture behind the service system. */
+.s-making{background:linear-gradient(90deg,rgba(18,22,27,.98) 0%,rgba(18,22,27,.92) 40%,rgba(18,22,27,.64) 100%)!important}
+body[data-chapter="practice"][data-scene="relief"] #world{filter:grayscale(.92);opacity:.82}
+.s-commands.is-active .command-list>div{animation-duration:19.2s;animation-delay:calc(var(--i)*4.8s)}
+/* One deliberate red word / label per cyber slide; the network remains blue. */
+.slide[data-chapter="technology"] .cyber-red{color:#ed2435!important}

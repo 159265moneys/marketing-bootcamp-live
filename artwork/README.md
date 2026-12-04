@@ -4,7 +4,7 @@ Generated with the built-in imagegen tool on 2026-12-04. No people, faces, hands
 
 Source: `object-sprites.png`. Website version: `../public/assets/object-sprites.webp` (WebP encoding, alpha100). The 2×2 atlas is cropped by CSS background position, with no modifications to the depicted objects.
 
-Use: maze for reasoning, hourglass for decision time, chip for AI terminology, exploded modules for service production. These are background props, with native HTML over them.
+Current use: maze for reasoning, hourglass for decision time, chip for AI terminology. The exploded-module cell is retained in the source atlas but is no longer shown in the slides; the service-production page now uses a 3D V relief. These are background props, with native HTML over them.
 
 ## Exact prompt
 
