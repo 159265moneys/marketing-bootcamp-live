@@ -29,3 +29,21 @@
   font-display: swap;
   src: url('./montserrat-subset.woff2') format('woff2');
 }
+
+@font-face {
+  font-family: 'Noto Serif JP';
+  font-style: normal;
+  font-weight: 500 700;
+  font-display: swap;
+  src: url('./noto-serif-jp-onboarding.woff2') format('woff2');
+  unicode-range: U+30DC;
+}
+
+@font-face {
+  font-family: 'Noto Sans JP';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('./noto-sans-jp-onboarding.woff2') format('woff2');
+  unicode-range: U+30DC;
+}

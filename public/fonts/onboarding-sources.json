@@ -1,0 +1,24 @@
+{
+  "characters": "ボ",
+  "unicode": "U+30DC",
+  "fonts": [
+    {
+      "family": "Noto Serif JP",
+      "weight": "500 700",
+      "file": "noto-serif-jp-onboarding.woff2",
+      "url": "https://fonts.googleapis.com/css2?family=Noto+Serif+JP%3Awght%40500..700&text=%E3%83%9C&display=swap",
+      "download": "https://fonts.gstatic.com/l/font?kit=xn7mYHs72GKoTvER4Gn3b5eMXNukZEY1ZcYmWyUa-l0jiSs&skey=311bf6d07cd0b6c8&v=v34",
+      "bytes": 3220,
+      "sha256": "822a9fa888e00ac57129b5a6d1be2fe7dc9f54615aaebe06d171278dd85f7c84"
+    },
+    {
+      "family": "Noto Sans JP",
+      "weight": "400 700",
+      "file": "noto-sans-jp-onboarding.woff2",
+      "url": "https://fonts.googleapis.com/css2?family=Noto+Sans+JP%3Awght%40400..700&text=%E3%83%9C&display=swap",
+      "download": "https://fonts.gstatic.com/l/font?kit=-F62fjtqLzI2JPCgQBnw7HFowwII2ldXjgmXjTrjVHhxSg&skey=72472b0eb8793570&v=v57",
+      "bytes": 2560,
+      "sha256": "58444f9d4ddd6e5ed8342f1fa552af44c6d45c038bf866575dcd75cc70b56cda"
+    }
+  ]
+}

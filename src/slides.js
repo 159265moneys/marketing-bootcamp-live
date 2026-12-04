@@ -13,10 +13,10 @@ export const slides = [
     "chapter": "intro",
     "kind": "hero",
     "theme": "cinema",
-    "title": "マーケ合宿",
+    "title": "マーケオンボーディング",
     "sub": "サービス設計からHP制作、計測・広告配信の準備まで。",
     "headline": [
-      "マーケ合宿",
+      "マーケオンボーディング",
       "MARKETING"
     ],
     "eyebrow": "市場調査・サービス設計・AI制作",
@@ -40,7 +40,7 @@ export const slides = [
     "chapter": "intro",
     "kind": "contents",
     "theme": "paper",
-    "title": "合宿でやること",
+    "title": "オンボーディングでやること",
     "items": [
       "マーケの全体像と施策設計",
       "思考法とターゲット理解",
@@ -944,6 +944,6 @@ export const slides = [
       "11-7",
       "11-8"
     ],
-    "eyebrow": "合宿のゴール"
+    "eyebrow": "オンボーディングのゴール"
   }
 ];
