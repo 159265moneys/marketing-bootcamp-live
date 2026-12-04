@@ -1,0 +1,62 @@
+{
+  "method": "Decoded WOFF2 with Node built-in Brotli; inspected cmap, fvar, OS/2 and maxp",
+  "fonts": [
+    {
+      "family": "Anton",
+      "glyphCount": 139,
+      "axes": [],
+      "staticWeight": 400,
+      "weightsPass": true,
+      "requestedCharacters": 105,
+      "missingCharacters": []
+    },
+    {
+      "family": "Noto Serif JP",
+      "glyphCount": 1010,
+      "axes": [
+        {
+          "tag": "wght",
+          "min": 200,
+          "default": 200,
+          "max": 900
+        }
+      ],
+      "staticWeight": 200,
+      "weightsPass": true,
+      "requestedCharacters": 721,
+      "missingCharacters": []
+    },
+    {
+      "family": "Noto Sans JP",
+      "glyphCount": 1010,
+      "axes": [
+        {
+          "tag": "wght",
+          "min": 100,
+          "default": 100,
+          "max": 900
+        }
+      ],
+      "staticWeight": 100,
+      "weightsPass": true,
+      "requestedCharacters": 721,
+      "missingCharacters": []
+    },
+    {
+      "family": "Montserrat",
+      "glyphCount": 146,
+      "axes": [
+        {
+          "tag": "wght",
+          "min": 100,
+          "default": 100,
+          "max": 900
+        }
+      ],
+      "staticWeight": 100,
+      "weightsPass": true,
+      "requestedCharacters": 105,
+      "missingCharacters": []
+    }
+  ]
+}

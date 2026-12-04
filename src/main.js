@@ -1,4 +1,8 @@
-import {slides, chapters} from './slides.js?v=style-copy-20261124';
+import {slides, chapters} from './slides.js';
+import {CinematicScene} from './scene.js';
+import './styles.css';
+const stage = new CinematicScene(document.querySelector('#world'));
+const chapterEnglish={intro:'ORIENTATION',landscape:'SURVEY',mind:'THINKING',expression:'DESIGN',technology:'BUILD',practice:'PRACTICE'};
 
 const esc = value => String(value ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const br = value => esc(value).replaceAll('\n','<br>');
@@ -8,28 +12,28 @@ const sub = s => s.sub ? `<p class="takeaway reveal">${br(s.sub)}</p>` : '';
 const groups = (s,cls='') => `<div class="groups ${cls}">${s.groups.map((g,i)=>`<section class="group reveal" style="--i:${i}"><h3>${esc(g[0])}</h3>${Array.isArray(g[1])?items(g[1]):`<p>${br(g[1])}</p>`}${g[2]?`<small>${esc(g[2])}</small>`:''}</section>`).join('')}</div>`;
 const sequence = (values,cls='') => `<ol class="sequence ${cls}">${values.map((v,i)=>`<li class="reveal" style="--i:${i}"><span class="step-number">${String(i+1).padStart(2,'0')}</span><span>${esc(v)}</span></li>`).join('')}</ol>`;
 const ticker = (values,cls='') => `<div class="ticker ${cls}" aria-hidden="true"><div>${[...values,...values].map(v=>`<span>${esc(v)}</span>`).join('')}</div></div>`;
-const photoBackgrounds={brand:'flag',finish:'stairs'};
+const photoBackgrounds={brand:'flag'};
 const photoBackground=s=>photoBackgrounds[s.kind]?`<div class="scene-photo" aria-hidden="true"><img src="./assets/${photoBackgrounds[s.kind]}.webp" alt="" width="512" height="512" loading="lazy" decoding="async"></div>`:'';
-const coverCopy=slides.find(s=>s.id==='cover');
 const headlineMarkup=lines=>lines.map((line,i)=>i===lines.length-1?`<em>${esc(line)}</em>`:esc(line)).join('<br>');
 
 function content(s) {
  switch(s.kind){
- case 'hero':return `<div class="hero-copy"><p class="overline reveal">${esc(s.eyebrow)}</p><h1 class="hero-title">${s.headline.map((line,i)=>`<span class="reveal">${i===s.headline.length-1?`<em>${esc(line)}</em>`:esc(line)}</span>`).join('')}</h1><p class="hero-sub reveal">${esc(s.sub)}</p></div><div class="type-wheel" aria-hidden="true"><div class="type-rotor">${['認知','設計','思考','表現','実装','運用'].map((v,i)=>`<span style="--face:${i}">${v}</span>`).join('')}</div></div><div class="hero-baseline"><span>${esc(s.baseline)}</span><span class="scroll-cue">SCROLL</span></div>`;
+ case 'hero':return `<div class="hero-copy"><p class="overline reveal">${esc(s.eyebrow)}</p><h1 class="hero-title reveal">${esc(s.title)}</h1><div class="hero-english" aria-hidden="true">MARKETING</div></div><div class="hero-baseline"><p>${esc(s.sub)}</p><span class="scroll-cue">SCROLL TO BEGIN <i></i></span></div>`;
+ case 'chapter':return `<div class="chapter-cover"><p class="chapter-kicker reveal">CHAPTER <span>${s.number}</span></p><h2 class="chapter-title reveal">${esc(s.title)}</h2><p class="chapter-english reveal">${s.english}</p><div class="chapter-topics reveal">${slides.filter(x=>x.chapter===s.chapter&&x.kind!=='chapter').slice(0,4).map(x=>`<span>${esc(x.title.replaceAll('\n',''))}</span>`).join('')}</div></div>`;
  case 'goal':return `${title(s)}${sequence(s.items,'goal-steps')}`;
- case 'contents':return `${title(s)}<div class="chapter-links">${s.items.map((v,i)=>`<button data-go="${['channels','concept','numbers','web','before-after'][i]}"><span>${v}</span><span class="chapter-range">${['全体像 / 用語 / 上流設計','思考法 / ターゲット / 心理学','数字 / コピー / デザイン','技術 / Git / AI','訴求100本 / サービス立ち上げ'][i]}</span></button>`).join('')}</div>`;
+ case 'contents':return `${title(s)}<div class="chapter-links">${s.items.map((v,i)=>`<button data-go="${['chapter-landscape','chapter-mind','chapter-expression','chapter-technology','chapter-practice'][i]}"><span>${v}</span><span class="chapter-range">${['全体像 / 用語 / 上流設計','思考法 / ターゲット / 心理学','数字 / コピー / デザイン','技術 / Git / AI','訴求100本 / サービス立ち上げ'][i]}</span></button>`).join('')}</div>`;
  case 'channels':return `${title(s)}<div class="channel-constellation">${s.items.map((v,i)=>`<span class="channel-label" style="--i:${i}">${esc(v)}</span>`).join('')}</div>`;
  case 'organic':return `${title(s)}${groups(s,'organic-columns')}<div class="running-rule" aria-hidden="true"></div>`;
  case 'crm':return `<div class="big-acronym reveal">CRM</div>${title(s)}<div class="crm-loop" aria-hidden="true"><span>接点</span><span>会話</span><span>継続</span><i></i></div>${items(s.items,'inline-tools')}`;
- case 'advertising':return `${title(s)}${groups(s,'ad-columns')}${ticker(['Meta','TikTok','X','TVer','ディスプレイ','リスティング'],'ad-ticker')}`;
+ case 'advertising':return `${title(s)}${groups(s,'ad-columns')}`;
  case 'brand':return `${title(s)}${items(s.items,'brand-list')}`;
  case 'metrics':return `${title(s)}${groups(s,'metric-columns')}${sub(s)}`;
  case 'funnel':return `${title(s)}<div class="funnel">${s.items.map((v,i)=>`<div class="funnel-band" style="--i:${i};--band:${100-i*18}%"><span>${v}</span><i aria-hidden="true"></i></div>`).join('')}</div>${sub(s)}`;
  case 'economics':return `${title(s)}<div class="economic-terms">${s.groups.map((g,i)=>`<div class="reveal" style="--i:${i}"><strong>${esc(g[0])}</strong><span>${esc(g[1])}</span></div>`).join('')}</div>`;
  case 'planning':return `${title(s)}<dl class="planning-sheet">${s.groups.map((g,i)=>`<div class="reveal" style="--i:${i}"><dt>${esc(g[0])}</dt><dd>${esc(g[1])}</dd></div>`).join('')}</dl>`;
- case 'concept':return `<div class="concept-type" aria-hidden="true">概念</div>${title(s)}${items(s.items,'quiet-lines')}${sub(s)}`;
+ case 'concept':return `${title(s)}${items(s.items,'quiet-lines')}${sub(s)}`;
  case 'why':return `<div class="why-heading"><h2>${esc(s.title)}</h2><span>×3</span></div><div class="why-steps">${s.groups.map((g,i)=>`<div class="reveal" style="--i:${i}"><strong>${esc(g[0])}</strong><p>${esc(g[1])}</p></div>`).join('')}</div>${sub(s)}`;
- case 'curiosity':return `${title(s)}<div class="expanding-circle" aria-hidden="true"><i></i><i></i><i></i></div>${groups(s,'curiosity-columns')}${sub(s)}`;
+ case 'curiosity':return `${title(s)}${groups(s,'curiosity-columns')}${sub(s)}`;
  case 'thinking':return `${title(s)}${groups(s,'thinking-flow')}${sub(s)}`;
  case 'literacy':return `<div class="reading-number" aria-hidden="true">3</div><div class="reading-copy"><h2 class="title reveal"><span class="sr-only">3</span>${br(s.title.replace(/^3/,''))}</h2>${sub(s)}${items(s.items,'literacy-tools')}</div>`;
  case 'triggers':return `${title(s)}<p class="subline">${esc(s.sub)}</p>${groups(s,'trigger-pair')}`;
@@ -51,7 +55,7 @@ function content(s) {
  case 'security':return `${title(s)}${items(s.items,'security-terms')}<p class="subline">${esc(s.extra)}</p>${sub(s)}`;
  case 'prompt':return `${title(s)}${groups(s,'prompt-flow')}${sub(s)}`;
  case 'research':return `${title(s)}${sequence(s.items,'research-list')}${sub(s)}`;
- case 'ba':return `${title(s)}<div class="ba-comparison"><div class="ba-before"><small>BEFORE</small><strong>マーケ合宿</strong><span>基礎・思考法・実践</span><p>翌日から集客運用開始できるようにしたい</p></div><div class="ba-after"><small>AFTER</small><strong>${headlineMarkup(coverCopy.headline)}</strong><p class="ba-after-caption">${esc(coverCopy.sub)}</p></div><div class="ba-divider" aria-hidden="true"></div></div><label class="ba-control" for="ba-range"><span>Before</span><input id="ba-range" type="range" min="0" max="100" value="52" aria-label="BeforeとAfterの比較"><span>After</span></label>`;
+ case 'ba':return `${title(s)}<div class="ba-comparison"><div class="ba-before"><small>BEFORE</small><strong>マーケ合宿</strong><span>基礎・思考法・実践</span><p>翌日から集客運用開始できるようにしたい</p></div><div class="ba-after"><small>AFTER</small><img src="./assets/cover-after.webp" alt="砂丘と赤い立体文字を使ったマーケ合宿の表紙" width="1440" height="730" loading="lazy"></div><div class="ba-divider" aria-hidden="true"></div></div><label class="ba-control" for="ba-range"><span>Before</span><input id="ba-range" type="range" min="0" max="100" value="50" aria-label="BeforeとAfterの表示幅"><span>After</span></label>`;
  case 'hundred':return `${title(s)}<div class="hundred-layout"><strong class="hundred-number" data-counter="100">100</strong><ul>${s.items.map(v=>`<li><span>${esc(v)}</span><b>20</b></li>`).join('')}</ul></div>`;
  case 'testing':return `${title(s)}${sequence(s.items,'testing-flow')}${sub(s)}`;
  case 'service':return `${title(s)}<div class="service-route">${s.items.map((v,i)=>`<div style="--i:${i}"><span class="route-label"><span>${['市場','競合','サービス'][i]}</span><span>${i===2?'設計':'調査'}</span></span></div>`).join('')}<div class="service-progress" aria-hidden="true"><i></i></div></div>`;
@@ -64,7 +68,7 @@ function content(s) {
 }
 
 const deck=document.querySelector('#deck');
-deck.innerHTML=slides.map((s,i)=>`<section class="slide s-${s.kind} theme-${s.theme}" id="${s.id}" aria-label="${i+1} / ${slides.length} ${esc(s.title.replaceAll('\n',''))}" data-index="${i}" data-theme="${s.theme}">${photoBackground(s)}<div class="canvas">${content(s)}</div></section>`).join('');
+deck.innerHTML=slides.map((s,i)=>`<section class="slide s-${s.kind} theme-${s.theme}" id="${s.id}" aria-label="${i+1} / ${slides.length} ${esc(s.title.replaceAll('\n',''))}" data-index="${i}" data-theme="${s.theme}">${photoBackground(s)}<div class="canvas">${['hero','chapter','finish','design'].includes(s.kind)?'':`<div class="section-label"><span>${chapterEnglish[s.chapter]}</span><i></i><span>${String(i+1).padStart(2,'0')}</span></div>`}${content(s)}</div></section>`).join('');
 const sections=[...deck.querySelectorAll('.slide')];
 const photoSections=sections.filter(section=>section.querySelector('.scene-photo'));
 sections.forEach(section=>{section.inert=true;});
@@ -83,13 +87,14 @@ let wheelTimer;
 let ticking=false;
 let direction=1;
 let motion=!matchMedia('(prefers-reduced-motion: reduce)').matches;
-try{const saved=localStorage.getItem('mkc:motion');if(saved!==null)motion=saved==='on';}catch{}
+try{const saved=localStorage.getItem('mkc:vivant-motion');if(saved!==null)motion=saved==='on';}catch{}
 const reduceQuery=matchMedia('(prefers-reduced-motion: reduce)');
 
 function updateMotion(){
  document.documentElement.classList.toggle('motion-off',!motion);
+ stage.setMotion(motion);
  const button=document.querySelector('#motion-toggle');button.textContent=`動き ${motion?'ON':'OFF'}`;button.setAttribute('aria-pressed',String(motion));
- try{localStorage.setItem('mkc:motion',motion?'on':'off');}catch{}
+ try{localStorage.setItem('mkc:vivant-motion',motion?'on':'off');}catch{}
 }
 updateMotion();
 reduceQuery.addEventListener('change',event=>{motion=!event.matches;updateMotion();});
@@ -111,6 +116,9 @@ function activate(index,announce=false){
  }
  const section=sections[index];section.inert=false;section.classList.add('is-active');
  document.body.dataset.theme=section.dataset.theme;
+ const sceneMode=slides[index].kind==='hero'?'cover':slides[index].kind==='chapter'?slides[index].scene:slides[index].kind==='finish'?'finish':'content';
+ stage.setMode(sceneMode,Math.max(0,Object.keys(chapters).indexOf(slides[index].chapter)-1));
+ document.body.dataset.scene=sceneMode;
  document.querySelector('#current').textContent=String(index+1).padStart(2,'0');
  document.querySelector('#chapter-current').textContent=chapters[slides[index].chapter];
  document.querySelector('#progress').style.transform=`scaleX(${(index+1)/slides.length})`;
@@ -200,7 +208,7 @@ let resizeTimer;
 window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>goTo(Math.max(activeIndex,0),{instant:true,announce:false}),120);});
 
 document.querySelector('#ba-range').addEventListener('input',event=>{
- document.querySelector('.ba-comparison').style.setProperty('--reveal',`${event.target.value}%`);
+ document.querySelector('.ba-comparison').style.setProperty('--reveal',`${100-Number(event.target.value)}%`);
 });
 const demo=document.querySelector('.git-demo');
 let gitState=0;
@@ -221,3 +229,6 @@ document.querySelectorAll('[data-git]').forEach(button=>button.addEventListener(
 
 const initial=slides.findIndex(s=>s.id===location.hash.slice(1));
 requestAnimationFrame(()=>goTo(initial>=0?initial:0,{instant:true,announce:false}));
+
+// Align deep links again after local fonts have established their final metrics.
+document.fonts.ready.then(()=>goTo(Math.max(activeIndex,0),{instant:true,announce:false}));

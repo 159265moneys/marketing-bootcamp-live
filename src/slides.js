@@ -12,12 +12,12 @@ export const slides = [
     "id": "cover",
     "chapter": "intro",
     "kind": "hero",
-    "theme": "paper",
+    "theme": "cinema",
     "title": "マーケ合宿",
     "sub": "サービス設計からHP制作、計測・広告配信の準備まで。",
     "headline": [
-      "売り方まで、",
-      "つくる。"
+      "マーケ合宿",
+      "MARKETING"
     ],
     "eyebrow": "市場調査・サービス設計・AI制作",
     "baseline": "HP / 決済 / LINE / CRM"
@@ -48,6 +48,16 @@ export const slides = [
       "Web・Git・AIの基礎",
       "サービス制作と集客運用"
     ]
+  },
+  {
+    "id": "chapter-landscape",
+    "chapter": "landscape",
+    "kind": "chapter",
+    "theme": "cinema",
+    "number": "01",
+    "english": "SURVEY",
+    "title": "全体像と施策設計",
+    "scene": "desert"
   },
   {
     "id": "channels",
@@ -130,7 +140,7 @@ export const slides = [
         "ブランド広告",
         [
           "TVer / テレビ",
-          "バス / 電車吊り広告",
+          "バス広告 / 電車の中吊り広告",
           "サイネージ / タクシー",
           "プレスリリース"
         ]
@@ -219,7 +229,7 @@ export const slides = [
     "chapter": "landscape",
     "kind": "economics",
     "theme": "dark",
-    "title": "客1人の獲得に、\nいくら使える？",
+    "title": "客1人の獲得に\nいくら使えるか",
     "groups": [
       [
         "LTV",
@@ -247,7 +257,7 @@ export const slides = [
     "chapter": "landscape",
     "kind": "planning",
     "theme": "paper",
-    "title": "その施策、\n担当と期限は？",
+    "title": "施策の実行条件を決める",
     "groups": [
       [
         "条件",
@@ -271,10 +281,20 @@ export const slides = [
     ]
   },
   {
+    "id": "chapter-mind",
+    "chapter": "mind",
+    "kind": "chapter",
+    "theme": "cinema",
+    "number": "02",
+    "english": "THINKING",
+    "title": "思考法とターゲット理解",
+    "scene": "board"
+  },
+  {
     "id": "concept",
     "chapter": "mind",
     "kind": "concept",
-    "theme": "paper",
+    "theme": "dark",
     "title": "心理効果は\n概念で覚える",
     "items": [
       "名前を覚えるだけでは、相手に合わせて使えない。",
@@ -289,16 +309,16 @@ export const slides = [
     "id": "why",
     "chapter": "mind",
     "kind": "why",
-    "theme": "lime",
+    "theme": "red",
     "title": "なぜ？",
     "groups": [
       [
-        "こいつ、ムカつくな。",
+        "こいつムカつくな",
         "何に反応している？"
       ],
       [
         "言葉？ それとも話し方？",
-        "なぜ、そう感じる？"
+        "なぜそう感じる？"
       ],
       [
         "背景や性格は？",
@@ -318,7 +338,7 @@ export const slides = [
     "title": "好奇心と\n情報収集",
     "groups": [
       [
-        "狭いペルソナに刺す",
+        "対象を絞る",
         "対象を絞り、その人に通じる訴求を考える。"
       ],
       [
@@ -337,7 +357,7 @@ export const slides = [
     "chapter": "mind",
     "kind": "thinking",
     "theme": "paper",
-    "title": "その結論、\n理由は言える？",
+    "title": "ロジカルシンキング",
     "groups": [
       [
         "判断",
@@ -349,7 +369,7 @@ export const slides = [
       ],
       [
         "定着",
-        "詰められた体験は記憶に残る。"
+        "エビングハウスの忘却曲線\n詰められた体験は記憶に残る。"
       ]
     ],
     "sub": "復習しないと忘れる。思考法は日常で繰り返し使う。",
@@ -486,11 +506,21 @@ export const slides = [
     ]
   },
   {
+    "id": "chapter-expression",
+    "chapter": "expression",
+    "kind": "chapter",
+    "theme": "cinema",
+    "number": "03",
+    "english": "DESIGN",
+    "title": "広告表現",
+    "scene": "relief"
+  },
+  {
     "id": "numbers",
     "chapter": "expression",
     "kind": "numbers",
     "theme": "dark",
-    "title": "その数字、\nなぜ信じる？",
+    "title": "数字の使い方",
     "sub": "数字は嘘をつかないが、嘘つきは数字を使う。やりすぎると胡散臭い。",
     "source": [
       "7-1"
@@ -516,8 +546,8 @@ export const slides = [
     "id": "offer",
     "chapter": "expression",
     "kind": "offer",
-    "theme": "lime",
-    "title": "その条件で、\n客は買うか？",
+    "theme": "red",
+    "title": "購入条件を決める",
     "items": [
       "価格",
       "特典",
@@ -579,6 +609,16 @@ export const slides = [
     "source": [
       "7-2"
     ]
+  },
+  {
+    "id": "chapter-technology",
+    "chapter": "technology",
+    "kind": "chapter",
+    "theme": "cinema",
+    "number": "04",
+    "english": "BUILD",
+    "title": "Web・Git・AI",
+    "scene": "board"
   },
   {
     "id": "web",
@@ -662,7 +702,7 @@ export const slides = [
     "chapter": "technology",
     "kind": "gitflow",
     "theme": "paper",
-    "title": "commitは記録。\npushは送信。",
+    "title": "commitとpushの違い",
     "addition": "git"
   },
   {
@@ -688,7 +728,7 @@ export const slides = [
     "chapter": "technology",
     "kind": "security",
     "theme": "dark",
-    "title": "基本用語を\n知らないと死ぬ",
+    "title": "AIを使うための\n基本用語",
     "items": [
       "ターミナル",
       "bash",
@@ -709,7 +749,7 @@ export const slides = [
     "chapter": "technology",
     "kind": "prompt",
     "theme": "paper",
-    "title": "「いい感じ」って、\nどこをどう直すの？",
+    "title": "「いい感じ」って\nどこをどう直すの？",
     "groups": [
       [
         "指示",
@@ -724,7 +764,7 @@ export const slides = [
         "変える箇所と直し方を書く"
       ]
     ],
-    "sub": "AIに、作りたいものと修正箇所を具体的に伝える。",
+    "sub": "AIに作りたいものと修正箇所を具体的に伝える。",
     "source": [
       "9-1"
     ]
@@ -746,6 +786,16 @@ export const slides = [
     ]
   },
   {
+    "id": "chapter-practice",
+    "chapter": "practice",
+    "kind": "chapter",
+    "theme": "cinema",
+    "number": "05",
+    "english": "PRACTICE",
+    "title": "サービス制作・集客運用",
+    "scene": "desert"
+  },
+  {
     "id": "before-after",
     "chapter": "practice",
     "kind": "ba",
@@ -756,7 +806,7 @@ export const slides = [
     "id": "hundred",
     "chapter": "practice",
     "kind": "hundred",
-    "theme": "lime",
+    "theme": "red",
     "title": "訴求100本ノック",
     "items": [
       "静止画CRの1枚目",
@@ -778,7 +828,7 @@ export const slides = [
     "chapter": "practice",
     "kind": "testing",
     "theme": "paper",
-    "title": "1回のテストで、\n変えるのは1つ。",
+    "title": "条件を1つずつ変えて\nテストする",
     "items": [
       "仮説",
       "1変数テスト",
@@ -810,7 +860,7 @@ export const slides = [
     "chapter": "practice",
     "kind": "making",
     "theme": "dark",
-    "title": "HPからCRMまで、\nAIでつくり切る。",
+    "title": "HPからCRMまで\nAIで作成する",
     "items": [
       "HP",
       "決済",
@@ -883,8 +933,8 @@ export const slides = [
     "id": "finish",
     "chapter": "practice",
     "kind": "finish",
-    "theme": "dark",
-    "title": "公開は今日。\n集客は明日。",
+    "theme": "cinema",
+    "title": "翌日から\n集客運用を始める",
     "items": [
       "毎日見る数字",
       "異常値の判断"
